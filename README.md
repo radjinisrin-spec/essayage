@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Essayage virtuel — SaaS pour créateurs de mode
 
-## Getting Started
+Un créateur numérise ses modèles et envoie à ses clientes un lien d'essayage virtuel.
+La cliente se voit avec le modèle, valide, et la demande de commande arrive chez le créateur.
 
-First, run the development server:
+Le cahier des charges complet est dans [`docs/BRIEF_CLAUDE_CODE.md`](docs/BRIEF_CLAUDE_CODE.md).
+Le journal des phases et des décisions est dans [`docs/AVANCEMENT.md`](docs/AVANCEMENT.md).
+
+## Outils utilisés
+
+- **Next.js 16** (React, TypeScript) + **Tailwind CSS** : l'application web, pensée mobile d'abord.
+- **Supabase** : base de données PostgreSQL, comptes, stockage privé des images.
+- **Vitest** : tests automatiques.
+
+## Lancer en local
+
+Prérequis : Node.js 22 ou plus récent.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # puis remplir les valeurs
+npm run dev                  # ouvre http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sans les variables Supabase, la page d'accueil s'affiche et indique « Base non configurée ».
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Base de données
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Les migrations (création des tables, sécurité RLS, fonctions) sont dans `supabase/migrations/`.
+- Les forfaits de départ sont dans `supabase/seed.sql` (modifiables ensuite en base).
+- Pour appliquer sur un projet Supabase : `npx supabase link` puis `npx supabase db push`,
+  puis exécuter `supabase/seed.sql` dans l'éditeur SQL de Supabase.
 
-## Learn More
+## Tests
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm test             # tests unitaires
+npm run lint         # vérification du code
+npm run typecheck    # vérification des types
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Les tests de base de données (sécurité entre créateurs, quota atomique) ont besoin d'un
+PostgreSQL local vide, dédié aux tests (il est **entièrement effacé** à chaque lancement) :
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+TEST_DATABASE_URL=postgresql://user:motdepasse@localhost:5432/essai_test npm test
+```
 
-## Deploy on Vercel
+## Banc d'essai des moteurs d'IA (phase 1)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Voir [`scripts/engine-test/README.md`](scripts/engine-test/README.md).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Règles
+
+- Aucune clé secrète dans le dépôt : tout passe par `.env.local` (ignoré par Git).
+- Les photos de test de personnes réelles (`test-cases/`) et les rapports (`engine-reports/`) ne sont jamais committés.
